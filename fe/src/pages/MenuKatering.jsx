@@ -8,7 +8,25 @@ import {
     Image as ImageIcon
 } from 'lucide-react';
 import './MenuKatering.css';
-import menuJsonUrl from '../data/menu-katering.json?url';
+
+const API_URL = 'http://localhost:3001/menu-items';
+const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+
+/* Mengelompokkan data menu dari API menjadi bentuk per hari dan waktu makan */
+const groupMenu = (items) =>
+    DAYS.map((day, dayIndex) => ({
+        id: dayIndex + 1,
+        day,
+        meals: ['Pagi', 'Malam'].map((mealTime, mealIndex) => ({
+            id: dayIndex * 2 + mealIndex + 1,
+            mealTime,
+            items: items
+                .filter(
+                    (item) => item.day === day && item.mealTime === mealTime
+                )
+                .map(({ id, name, image }) => ({ id, name, image }))
+        }))
+    }));
 
 function MenuKatering() {
     const [menu, setMenu] = useState([]);
@@ -48,34 +66,35 @@ function MenuKatering() {
         ])
     );
 
-    useEffect(() => {
-        const fetchMenu = async () => { // Mengambil data menu dari file JSON
-            try {
-                setLoading(true);
-                setError('');
+    /* Mengambil data menu dari backend */
+    const loadMenu = async () => {
+        try {
+            setLoading(true);
+            setError('');
 
-                const response = await fetch(menuJsonUrl);
+            const response = await fetch(API_URL);
 
-                if (!response.ok) {
-                    throw new Error('Gagal mengambil data menu.');
-                }
-
-                const data = await response.json();
-
-                if (!Array.isArray(data)) {
-                    throw new Error('Format data menu tidak sesuai.');
-                }
-
-                setMenu(data);
-            } catch (err) {
-                console.error('Fetch error:', err);
-                setError(err.message);
-            } finally {
-                setLoading(false);
+            if (!response.ok) {
+                throw new Error('Gagal mengambil data menu.');
             }
-        };
 
-        fetchMenu();
+            const data = await response.json();
+
+            if (!Array.isArray(data)) {
+                throw new Error('Format data menu tidak sesuai.');
+            }
+
+            setMenu(groupMenu(data));
+        } catch (err) {
+            console.error('Fetch error:', err);
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        loadMenu();
     }, []);
     //mengatur notifikasi
     useEffect(() => {
@@ -185,7 +204,7 @@ function MenuKatering() {
     };
 
     /* menangani submit form untuk menambahkan atau mengedit menu */
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
         event.preventDefault();
 
         const errors = {};
@@ -211,73 +230,59 @@ function MenuKatering() {
             return;
         }
         /* Jika mengedit menu, perbarui data menu. Jika tidak, add menu*/
-        if (editingItem) {
-            setMenu((prev) =>
-                prev.map((day) => {
-                    if (String(day.id) !== String(editingItem.dayId)) {
-                        return day;
-                    }
-
-                    return {
-                        ...day, 
-                        meals: day.meals.map((meal) => {
-                            if (
-                                String(meal.id) !==
-                                String(editingItem.mealId)
-                            ) {
-                                return meal;
-                            }
-
-                            return {
-                                ...meal,
-                                items: meal.items.map((item) =>
-                                    String(item.id) ===
-                                        String(editingItem.itemId)
-                                        ? {
-                                            ...item,
-                                            name: formData.name.trim(),
-                                            image: formData.image
-                                        }
-                                        : item
-                                )
-                            };
+        try {
+            if (editingItem) {
+                const response = await fetch(
+                    `${API_URL}/${editingItem.itemId}`,
+                    {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            name: formData.name.trim(),
+                            image: formData.image
                         })
-                    };
-                })
-            );
-
-            setToast('Menu berhasil diperbarui.');
-        } else { 
-            const newItem = {
-                id: `menu-${Date.now()}`,
-                name: formData.name.trim(),
-                image: formData.image
-            };
-
-            setMenu((prev) =>
-                prev.map((day) => {
-                    if (String(day.id) !== String(formData.day)) {
-                        return day;
                     }
+                );
 
-                    return {
-                        ...day,
-                        meals: day.meals.map((meal) =>
-                            String(meal.id) === String(formData.mealId)
-                                ? {
-                                    ...meal,
-                                    items: [...meal.items, newItem]
-                                }
-                                : meal
-                        )
-                    };
-                })
-            );
+                if (!response.ok) {
+                    throw new Error('Gagal memperbarui menu.');
+                }
 
-            setToast('Menu berhasil ditambahkan.');
+                setToast('Menu berhasil diperbarui.');
+            } else {
+                const dayName = DAYS[Number(formData.day) - 1];
+                const mealTime =
+                    Number(formData.mealId) % 2 === 1 ? 'Pagi' : 'Malam';
+
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        day: dayName,
+                        mealTime,
+                        name: formData.name.trim(),
+                        image: formData.image
+                    })
+                });
+
+                if (!response.ok) {
+                    const body = await response.json();
+                    throw new Error(
+                        typeof body.message === 'string'
+                            ? body.message
+                            : 'Gagal menambahkan menu.'
+                    );
+                }
+
+                setToast('Menu berhasil ditambahkan.');
+            }
+
+            await loadMenu();
+            resetForm();
+        } catch (err) {
+            console.error('Submit error:', err);
+            setToast(err.message);
         }
-
-        resetForm();
     };
     /* klik tombol hapus menu, menampilkan konfirmasi */
     const handleDeleteClick = (day, meal, item) => {
@@ -292,41 +297,27 @@ function MenuKatering() {
         setShowDeleteModal(true);
     };
 
-    const handleDeleteConfirm = () => {
+    const handleDeleteConfirm = async () => {
         if (!deleteTarget) return;
 
-        setMenu((prev) =>
-            prev.map((day) => {
-                if (String(day.id) !== String(deleteTarget.dayId)) {
-                    return day;
-                }
+        try {
+            const response = await fetch(`${API_URL}/${deleteTarget.itemId}`, {
+                method: 'DELETE'
+            });
 
-                return {
-                    ...day,
-                    meals: day.meals.map((meal) => {
-                        if (
-                            String(meal.id) !==
-                            String(deleteTarget.mealId)
-                        ) {
-                            return meal;
-                        }
+            if (!response.ok) {
+                throw new Error('Gagal menghapus menu.');
+            }
 
-                        return {
-                            ...meal,
-                            items: meal.items.filter(
-                                (item) =>
-                                    String(item.id) !==
-                                    String(deleteTarget.itemId)
-                            )
-                        };
-                    })
-                };
-            })
-        );
+            await loadMenu();
 
-        setShowDeleteModal(false);
-        setDeleteTarget(null);
-        setToast('Menu berhasil dihapus.');
+            setShowDeleteModal(false);
+            setDeleteTarget(null);
+            setToast('Menu berhasil dihapus.');
+        } catch (err) {
+            console.error('Delete error:', err);
+            setToast(err.message);
+        }
     };
 
     if (loading) {
