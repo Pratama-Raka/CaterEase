@@ -9,20 +9,35 @@ function Pesanan() {
   const [selected, setSelected] = useState(null);
   const [search, setSearch] = useState("");
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/src/data/pesanan.json")
-      .then((response) => response.json())
-      .then((data) => {
-        setOrders(data);
-        setSelected(data[0] || null);
-      })
-      .catch((error) => console.error("Gagal mengambil pesanan:", error));
+    async function fetchData() {
+      try {
+        const [orderResponse, packageResponse] = await Promise.all([
+          fetch("http://localhost:3001/pesanan"),
+          fetch("/src/data/paket-katering.json"),
+        ]);
 
-    fetch("/src/data/paket-katering.json")
-      .then((response) => response.json())
-      .then((data) => setPackages(data))
-      .catch((error) => console.error("Gagal mengambil paket:", error));
+        if (!orderResponse.ok || !packageResponse.ok) {
+          throw new Error("Gagal mengambil data");
+        }
+
+        const orderData = await orderResponse.json();
+        const packageData = await packageResponse.json();
+
+        setOrders(orderData);
+        setPackages(packageData);
+        setSelected(orderData[0] || null);
+      } catch (error) {
+        console.error(error);
+        setMessage("Gagal mengambil data pesanan.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchData();
   }, []);
 
   const filteredOrders = orders.filter((order) =>
@@ -30,11 +45,44 @@ function Pesanan() {
   );
 
   const selectedPackage = packages.find(
-    (item) => item.id === selected?.paketId
+    (item) => String(item.id) === String(selected?.paketId)
   );
 
-  function handleConfirm() {
-    setMessage("Pesanan berhasil dikonfirmasi!");
+  async function handleConfirm() {
+    if (!selected) return;
+
+    try {
+      const response = await fetch(
+        `http://localhost:3001/pesanan/${selected.id}/status`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            status: "Terkonfirmasi",
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Gagal mengonfirmasi pesanan");
+      }
+
+      const updatedOrder = await response.json();
+
+      setOrders((prev) =>
+        prev.map((order) =>
+          order.id === updatedOrder.id ? updatedOrder : order
+        )
+      );
+
+      setSelected(updatedOrder);
+      setMessage("Pesanan berhasil dikonfirmasi!");
+    } catch (error) {
+      console.error(error);
+      setMessage("Gagal mengonfirmasi pesanan.");
+    }
   }
 
   return (
@@ -51,6 +99,8 @@ function Pesanan() {
 
         <h3>Daftar Pesanan</h3>
 
+        {loading && <p>Memuat pesanan...</p>}
+
         {filteredOrders.map((order) => (
           <button
             className="order-item"
@@ -60,13 +110,13 @@ function Pesanan() {
               setMessage("");
             }}
           >
-            <b>#{order.id}</b>
+            <b>#{order.id.slice(0, 8).toUpperCase()}</b>
             <span>{order.namaPelanggan}</span>
             <small>{order.status}</small>
           </button>
         ))}
 
-        {filteredOrders.length === 0 && (
+        {!loading && filteredOrders.length === 0 && (
           <p>Pesanan tidak ditemukan.</p>
         )}
       </section>
@@ -101,15 +151,13 @@ function Pesanan() {
             </div>
 
             <div className="package-box">
-              <h3>
-                {selectedPackage?.name || "Paket Katering"}
-              </h3>
-
+              <h3>{selectedPackage?.name || "Paket Katering"}</h3>
               <p>{selected.jumlahPorsi} Porsi</p>
 
               <p>
                 Rp
-                {(selected.totalHarga / selected.jumlahPorsi).toLocaleString("id-ID")}
+                {(selected.totalHarga / selected.jumlahPorsi)
+                  .toLocaleString("id-ID")}
                 {" / porsi"}
               </p>
 
@@ -121,6 +169,8 @@ function Pesanan() {
               </b>
             </div>
 
+            <p>Status: <b>{selected.status}</b></p>
+
             <button
               className="confirm-button"
               onClick={handleConfirm}
@@ -130,12 +180,12 @@ function Pesanan() {
             </button>
 
             {message && (
-              <div className="confirm-message">
-                {message}
-              </div>
+              <div className="confirm-message">{message}</div>
             )}
           </>
         )}
+
+        {!loading && !selected && <p>Belum ada data pesanan.</p>}
       </section>
     </div>
   );
