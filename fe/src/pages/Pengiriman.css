@@ -1,0 +1,719 @@
+/* Tampilan halaman */
+.kirim-page {
+  min-height: 100vh;
+  background: #f8f9fc;
+  color: #282d40;
+  font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+.kirim-heading {
+  padding: 30px 35px 5px;
+}
+
+.kirim-heading h1 {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.kirim-heading p {
+  color: #969daa;
+  font-size: 13px;
+}
+
+.kirim-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 22px;
+  padding: 25px 35px;
+}
+
+.kirim-card {
+  min-width: 0;
+  min-height: 570px;
+  padding: 24px;
+  background: white;
+  border: 1px solid #f0f0f3;
+  border-radius: 18px;
+  box-shadow: 0 8px 28px rgba(35, 42, 65, 0.09);
+}
+
+.kirim-card h2 {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+/* Daftar pesanan */
+.kirim-table-head,
+.kirim-row {
+  display: grid;
+  grid-template-columns: 0.8fr 1.3fr 1.1fr 0.9fr;
+  gap: 7px;
+  align-items: center;
+}
+
+.kirim-table-head {
+  padding: 0 10px 12px;
+  color: #9a9eaa;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.kirim-row {
+  width: 100%;
+  padding: 15px 10px;
+  margin-bottom: 9px;
+  border: 1px solid #f0f0f3;
+  border-radius: 11px;
+  background: white;
+  color: #31374a;
+  text-align: left;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.kirim-row:hover {
+  background: #fff8e9;
+}
+
+.kirim-row.active {
+  background: #ffd257;
+  border-color: #ffd257;
+  font-weight: 600;
+}
+
+/* Tampilan tablet dan HP */
+@media (max-width: 1100px) {
+  .kirim-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .kirim-card {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .kirim-heading {
+    padding: 25px 18px 0;
+  }
+
+  .kirim-layout {
+    padding: 20px 15px;
+  }
+}
+
+/* Pencarian pesanan */
+.kirim-search {
+  max-width: 300px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  margin-bottom: 25px;
+  background: #f7f8fa;
+  color: #d9a12d;
+  border-radius: 25px;
+}
+
+.kirim-search input,
+.kirim-search input:focus {
+  min-width: 0;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  font-size: 12px;
+}
+
+/* Detail pengiriman */
+.kirim-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.kirim-detail-head h2 {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.kirim-detail-grid {
+  display: grid;
+  gap: 22px;
+}
+
+.kirim-main,
+.kirim-map-column {
+  min-width: 0;
+}
+
+/* Informasi pelanggan */
+.kirim-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+  margin-bottom: 25px;
+}
+
+.kirim-info-grid h3 {
+  padding-left: 10px;
+  margin-bottom: 20px;
+  border-left: 4px solid #f4c34e;
+  color: #9298a6;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.kirim-info-grid > div:last-child h3 {
+  border-color: #c7ccd5;
+}
+
+.kirim-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.kirim-info > span:last-child {
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.kirim-icon {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: white;
+  border-radius: 11px;
+  box-shadow: 0 4px 12px #232b401b;
+}
+
+/* Kartu informasi */
+.kirim-soft {
+  min-width: 0;
+  padding: 18px;
+  background: #fff6e9;
+  border: 1px solid #f9edda;
+  border-radius: 11px;
+  box-shadow: 0 3px 9px #232b400b;
+}
+
+.kirim-soft h3 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.kirim-soft p,
+.kirim-soft li {
+  color: #626978;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* Status pengiriman */
+.kirim-status {
+  padding: 20px;
+  margin-bottom: 15px;
+}
+
+.kirim-steps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.kirim-steps .kuning {
+  color: #d69b21;
+  font-weight: 700;
+}
+
+/* Alamat dan peta */
+.kirim-map-column {
+  width: 85%;
+  margin: 25px auto 0;
+}
+
+.kirim-address-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 15px;
+}
+
+.kirim-address iframe {
+  width: 100%;
+  height: 140px;
+  border: none;
+  border-radius: 10px;
+}
+
+.kirim-address p {
+  margin: 10px 0 0;
+  font-size: 11px;
+}
+
+/* Tombol perbesar */
+.kirim-detail-head button {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 9px;
+  background: #f7f8fa;
+  cursor: pointer;
+}
+
+/* Detail diperbesar */
+.kirim-layout.besar {
+  grid-template-columns: 1fr;
+}
+
+.kirim-layout.besar .kirim-card {
+  min-height: auto;
+}
+
+.kirim-layout.besar .kirim-list {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 15px 20px;
+}
+
+.kirim-layout.besar .kirim-search {
+  flex: 0 0 220px;
+  margin: 0;
+}
+
+.kirim-layout.besar .kirim-table-head,
+.kirim-layout.besar .kirim-row:not(.active) {
+  display: none;
+}
+
+.kirim-layout.besar .kirim-orders {
+  flex: 1;
+  min-width: 0;
+}
+
+.kirim-layout.besar .kirim-row.active {
+  margin: 0;
+  background: #fffaf0;
+}
+
+.kirim-layout.besar .kirim-detail-grid {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+
+.kirim-layout.besar .kirim-map-column {
+  width: 100%;
+  margin: 0;
+}
+
+.kirim-big-map {
+  margin-bottom: 20px;
+}
+
+.kirim-big-map iframe {
+  width: 100%;
+  height: 220px;
+  border: none;
+  border-radius: 10px;
+}
+
+/* Informasi tambahan */
+.kirim-extra {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.kirim-center {
+  text-align: center;
+}
+
+.kirim-center p {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.kirim-bukti {
+  display: flex;
+  justify-content: center;
+}
+
+.bukti-img {
+  width: 100%;
+  max-width: 180px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/* Tampilan tablet */
+@media (max-width: 1100px) {
+  .kirim-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .kirim-card {
+    min-height: auto;
+  }
+
+  .kirim-map-column {
+    width: 100%;
+  }
+}
+
+/* Tampilan HP */
+@media (max-width: 700px) {
+  .kirim-heading {
+    padding: 25px 18px 0;
+  }
+
+  .kirim-layout {
+    padding: 20px 15px;
+    gap: 18px;
+  }
+
+  .kirim-card {
+    padding: 18px;
+  }
+
+  .kirim-info-grid,
+  .kirim-layout.besar .kirim-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kirim-layout.besar .kirim-list {
+    display: block;
+  }
+
+  .kirim-layout.besar .kirim-search {
+    width: 100%;
+    max-width: none;
+    margin-bottom: 15px;
+  }
+
+  .kirim-extra {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .kirim-address-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .kirim-table-head,
+  .kirim-row {
+    font-size: 10px;
+    gap: 4px;
+  }
+}
+
+/* Tampilan HP kecil */
+@media (max-width: 420px) {
+  .kirim-extra,
+  .kirim-address-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kirim-table-head,
+  .kirim-row {
+    font-size: 9px;
+    gap: 3px;
+  }
+
+  .kirim-row {
+    padding: 12px 6px;
+  }
+}
+
+/* ================================
+   HEADER DETAIL & TOMBOL EDIT
+================================ */
+
+.kirim-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kirim-detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-edit-pengiriman {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 10px;
+  background: #fdbf35;
+  color: #26344f;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.btn-edit-pengiriman:hover {
+  background: #efa900;
+  transform: translateY(-1px);
+}
+
+.kirim-detail-actions > button:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 10px;
+  background: #f5f6f8;
+  color: #26344f;
+  cursor: pointer;
+}
+
+/* ================================
+   MODAL OVERLAY
+================================ */
+
+.kirim-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(25, 35, 55, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+/* ================================
+   MODAL CONTAINER
+================================ */
+
+.kirim-modal {
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+  animation: modalMasuk 0.25s ease;
+  box-sizing: border-box;
+}
+
+@keyframes modalMasuk {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ================================
+   HEADER MODAL
+================================ */
+
+.kirim-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.kirim-modal-header h2 {
+  margin: 0;
+  color: #25334d;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.kirim-modal-header button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: #f3f4f6;
+  color: #555555;
+  font-size: 22px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.kirim-modal-header button:hover {
+  background: #ffe7b5;
+}
+
+/* ================================
+   FORM GROUP
+================================ */
+
+.kirim-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.kirim-form-group label {
+  color: #34415a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kirim-form-group input,
+.kirim-form-group select,
+.kirim-form-group textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #dfe3e9;
+  border-radius: 9px;
+  outline: none;
+  background: #ffffff;
+  color: #34415a;
+  font-family: inherit;
+  font-size: 13px;
+  transition: 0.2s;
+  box-sizing: border-box;
+}
+
+.kirim-form-group input:focus,
+.kirim-form-group select:focus,
+.kirim-form-group textarea:focus {
+  border-color: #fdbf35;
+  box-shadow: 0 0 0 3px rgba(253, 191, 53, 0.15);
+}
+
+.kirim-form-group textarea {
+  min-height: 95px;
+  resize: vertical;
+}
+
+/* ================================
+   PREVIEW BUKTI PENGIRIMAN
+================================ */
+
+.kirim-preview-bukti {
+  display: block;
+  width: 100%;
+  max-height: 190px;
+  object-fit: contain;
+  margin-top: 10px;
+  border-radius: 10px;
+  background: #fff8ed;
+}
+
+/* ================================
+   TOMBOL MODAL
+================================ */
+
+.kirim-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+  padding-top: 18px;
+  border-top: 1px solid #eeeeee;
+}
+
+.kirim-modal-actions button {
+  padding: 11px 18px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.kirim-modal-actions button[type="button"] {
+  border: 1px solid #dfe3e9;
+  background: #ffffff;
+  color: #596579;
+}
+
+.kirim-modal-actions button[type="button"]:hover {
+  background: #f3f4f6;
+}
+
+.kirim-modal-actions button[type="submit"] {
+  border: none;
+  background: #fdbf35;
+  color: #26344f;
+}
+
+.kirim-modal-actions button[type="submit"]:hover {
+  background: #efa900;
+}
+
+/* ================================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 768px) {
+  .kirim-modal {
+    max-width: 480px;
+    padding: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .kirim-modal-overlay {
+    padding: 12px;
+  }
+
+  .kirim-modal {
+    padding: 20px;
+    max-height: 92vh;
+    border-radius: 14px;
+  }
+
+  .kirim-modal-header h2 {
+    font-size: 17px;
+  }
+
+  .kirim-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .kirim-modal-actions button {
+    width: 100%;
+  }
+
+  .btn-edit-pengiriman {
+    padding: 9px 11px;
+    font-size: 11px;
+  }
+
+  .kirim-detail-head {
+    flex-wrap: wrap;
+  }
+}
