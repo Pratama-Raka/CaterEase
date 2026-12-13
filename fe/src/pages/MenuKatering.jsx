@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import './MenuKatering.css';
 
-const API_URL = 'http://localhost:3001/menu-items';
+const API_URL = `${import.meta.env.VITE_API_URL ?? 'http://localhost:3001'}/menu-items`;
 const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
 
 /* Mengelompokkan data menu dari API menjadi bentuk per hari dan waktu makan */
