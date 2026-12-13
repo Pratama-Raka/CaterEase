@@ -66,6 +66,7 @@ function PaketCatering() {
         fetchPackages();
     }, []);
 
+    // Menampilkan notifikasi 
     const showToast = (message) => {
         setToast(message);
 
@@ -83,47 +84,52 @@ function PaketCatering() {
             features: ''
         });
 
-        setFormErrors({});
-        setEditingPackage(null);
+        setFormErrors({}); //menghapus error form
+        setEditingPackage(null); //menghapus paket yang sebelumnya diedit
     };
 
-    const handleAdd = () => {
+    // menambahkan paket baru
+    const handleAdd = () => { 
         resetForm();
-        setShowForm(true);
+        setShowForm(true); 
     };
 
+    // mengedit paket yang sudah ada
     const handleEdit = (item) => {
-        setEditingPackage(item);
-
+        setEditingPackage(item); // Menyimpan paket yang sedang diedit
+        
+        // Mengisi form lagi
         setFormData({
             name: item.name || '',
             description: item.description || '',
-            price: String(item.price ?? ''),
+            price: String(item.price ?? ''), 
             portions: String(item.portions ?? ''),
-            features: (item.features || []).join('\n')
+            features: (item.features || []).join('\n') 
         });
 
-        setFormErrors({});
-        setShowForm(true);
+        setFormErrors({}); 
+        setShowForm(true); 
     };
 
+    //menangani perubahan input form
     const handleChange = (e) => {
         const { name, value } = e.target;
 
         setFormData((prev) => ({
-            ...prev,
-            [name]: value
+            ...prev, // Menyalin data form sebelumnya
+            [name]: value // Mengubah nilai input yang sesuai 
         }));
 
-        setFormErrors((prev) => ({
+        setFormErrors((prev) => ({ 
             ...prev,
             [name]: ''
         }));
     };
 
+    // Validasi form sebelum disubmit
     const validateForm = () => {
         const errors = {};
-
+        
         if (!formData.name.trim()) {
             errors.name = 'Nama paket wajib diisi.';
         }
@@ -149,6 +155,7 @@ function PaketCatering() {
         return Object.keys(errors).length === 0;
     };
 
+    // Menangani submit form untuk menambahkan atau mengedit paket
     const handleSubmit = (e) => {
         e.preventDefault();
 
@@ -167,6 +174,7 @@ function PaketCatering() {
                 .filter(Boolean)
         };
 
+        // jika edit, maka nantinya diupdate, jika no no maka ditambah baru
         if (editingPackage) {
             setPackages((prev) =>
                 prev.map((item) =>
@@ -192,11 +200,13 @@ function PaketCatering() {
         resetForm();
     };
 
+    // Menangani klik tombol hapus paket
     const handleDeleteClick = (item) => {
         setDeleteTarget(item);
         setShowDeleteModal(true);
     };
 
+    // Menangani konfirmasi penghapusan paket
     const handleDeleteConfirm = () => {
         if (!deleteTarget) {
             return;
@@ -255,7 +265,7 @@ function PaketCatering() {
 
             {!loading && !error && packages.length > 0 && (
                 <div className="package-list">
-                    {packages.map((item) => (
+                    {packages.map((item) => ( //untuk mengulangi setiap data paket dalam array packages  
                         <div className="package-card" key={item.id}>
                             <div className="package-card-content">
                                 <h3>{item.name}</h3>
@@ -284,8 +294,8 @@ function PaketCatering() {
                                     </ul>
                                 </div>
                             </div>
-
-                            <div className="package-card-actions">
+                            
+                            <div className="package-card-actions"> 
                                 <button
                                     className="package-edit-button"
                                     onClick={() => handleEdit(item)}
@@ -307,7 +317,7 @@ function PaketCatering() {
                 </div>
             )}
 
-            {showForm && (
+            {showForm && ( // Modal form untuk menambahkan atau mengedit paket
                 <div className="package-modal-overlay">
                     <div className="package-modal">
                         <div className="package-modal-header">
@@ -325,8 +335,9 @@ function PaketCatering() {
                                 <X size={20} />
                             </button>
                         </div>
-
-                        <form onSubmit={handleSubmit}>
+                        
+                        
+                        <form onSubmit={handleSubmit}> 
                             <div className="package-form-group">
                                 <label>Nama Paket</label>
                                 <input
@@ -442,8 +453,8 @@ function PaketCatering() {
                     </div>
                 </div>
             )}
-
-            {showDeleteModal && (
+            
+            {showDeleteModal && ( /* Modal konfirmasi penghapusan paket */ 
                 <div className="package-modal-overlay">
                     <div className="package-confirm-modal">
                         <h2>Hapus Paket?</h2>
@@ -474,8 +485,8 @@ function PaketCatering() {
                     </div>
                 </div>
             )}
-
-            {toast && (
+            
+            {toast && ( // Menampilkan notifikasi toast
                 <div className="package-toast">
                     {toast}
                 </div>

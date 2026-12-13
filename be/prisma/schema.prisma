@@ -24,6 +24,16 @@ model User {
   @@map("users")
 }
 
+model MenuItem {
+  id        Int      @id @default(autoincrement())
+  day       String
+  mealTime  String
+  name      String
+  image     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model Pesanan {
   id            String   @id @default(uuid())
   namaPelanggan String
