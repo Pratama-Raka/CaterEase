@@ -110,7 +110,7 @@ function Pesanan() {
               setMessage("");
             }}
           >
-            <b>#{order.id.slice(0, 8)}</b>
+            <b>#{order.id.slice(0, 8).toUpperCase()}</b>
             <span>{order.namaPelanggan}</span>
             <small>{order.status}</small>
           </button>
