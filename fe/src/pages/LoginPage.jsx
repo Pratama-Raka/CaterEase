@@ -28,10 +28,14 @@ function LoginPage() {
     setLoading(true);
 
     try {
-      const { token, user } = await loginRequest(form.email);
+      const { accessToken, user } = await loginRequest(
+        form.email,
+        form.password,
+        form.remember,
+      );
 
       const storage = form.remember ? localStorage : sessionStorage;
-      storage.setItem("token", token);
+      storage.setItem("token", accessToken);
       storage.setItem("user", JSON.stringify(user));
 
       navigate("/dashboard");

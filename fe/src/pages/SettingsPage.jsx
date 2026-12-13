@@ -11,33 +11,16 @@ import {
 import cateringBuffet from "../assets/catering-buffet.jpg";
 import "./SettingsPage.css";
 import { getSession, updateSessionUser } from "../api/session";
-
-function getProfileKey() {
-  return `caterease.profile.${getSession()?.user?.id}`;
-}
+import { updateProfileRequest } from "../api/auth";
 
 function loadProfile() {
   const user = getSession()?.user;
 
-  const base = {
+  return {
     fullName: user?.name ?? "",
     email: user?.email ?? "",
     phone: user?.phone ?? "",
   };
-
-  try {
-    const stored = JSON.parse(
-      window.localStorage.getItem(getProfileKey()) || "{}",
-    );
-    return Object.fromEntries(
-      Object.entries(base).map(([key, fallback]) => [
-        key,
-        typeof stored[key] === "string" ? stored[key] : fallback,
-      ]),
-    );
-  } catch {
-    return base;
-  }
 }
 
 function SettingsPage() {
@@ -59,20 +42,21 @@ function SettingsPage() {
     setStatus("");
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     try {
-      window.localStorage.setItem(getProfileKey(), JSON.stringify(profile));
-      updateSessionUser({
+      const user = await updateProfileRequest({
         name: profile.fullName,
         email: profile.email,
         phone: profile.phone,
       });
+      updateSessionUser(user);
+      setProfile(loadProfile());
       setStatus("Perubahan profil berhasil disimpan.");
       setIsEditing(false);
-    } catch {
-      setStatus("Profil tidak dapat disimpan di browser ini.");
+    } catch (err) {
+      setStatus(err.message);
     }
   }
 
