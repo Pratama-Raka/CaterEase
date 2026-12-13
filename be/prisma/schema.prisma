@@ -12,17 +12,32 @@ datasource db {
   provider = "postgresql"
 }
 
+model Member {
+  id        String   @id @default(uuid())
+  name      String
+  phone     String
+  address   String
+  paket     String
+  status    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("members")
+}
+
 model User {
-  id           String   @id @default(uuid())
-  name         String
-  email        String   @unique
-  phone        String   @default("")
-  passwordHash String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  phone     String?
+  passwordHash  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("users")
+
 }
+
 
 model MenuItem {
   id        Int      @id @default(autoincrement())
@@ -47,3 +62,4 @@ model Pesanan {
 
   @@map("pesanan")
 }
+
