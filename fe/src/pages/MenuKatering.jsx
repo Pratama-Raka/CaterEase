@@ -34,6 +34,7 @@ function MenuKatering() {
     const [formErrors, setFormErrors] = useState({});
     const [imagePreview, setImagePreview] = useState('');
 
+    // Mengambil semua gambar dari folder assets dan menyimpannya dalam objek menuImages
     const menuImages = Object.fromEntries(
         Object.entries(
             import.meta.glob('../assets/*', {
@@ -48,7 +49,7 @@ function MenuKatering() {
     );
 
     useEffect(() => {
-        const fetchMenu = async () => {
+        const fetchMenu = async () => { // Mengambil data menu dari file JSON
             try {
                 setLoading(true);
                 setError('');
@@ -76,7 +77,7 @@ function MenuKatering() {
 
         fetchMenu();
     }, []);
-
+    //mengatur notifikasi
     useEffect(() => {
         if (!toast) return;
 
@@ -90,7 +91,7 @@ function MenuKatering() {
     const selectedDay = menu.find(
         (day) => String(day.id) === String(formData.day)
     );
-
+    /* Fungsi untuk mereset form input dan menutup modal form */
     const resetForm = () => {
         setFormData({
             day: '',
@@ -99,12 +100,12 @@ function MenuKatering() {
             image: ''
         });
 
-        setFormErrors({});
+        setFormErrors({}); 
         setImagePreview('');
         setEditingItem(null);
         setShowForm(false);
     };
-
+    /* modal form kosong untuk menambahkan menu baru */
     const handleAdd = () => {
         setEditingItem(null);
         setFormData({
@@ -150,23 +151,23 @@ function MenuKatering() {
         setActiveMenu(null);
         setShowForm(true);
     };
-
+    /* menangani perubahan input file gambar */
     const handleImageChange = (event) => {
         const file = event.target.files[0];
 
         if (!file) return;
 
         if (!file.type.startsWith('image/')) {
-            setFormErrors((prev) => ({
-                ...prev,
+            setFormErrors((prev) => ({ 
+                ...prev, 
                 image: 'File harus berupa gambar.'
             }));
             return;
         }
 
-        const reader = new FileReader();
+        const reader = new FileReader(); /* Membaca file gambar lalu mengubahnya menjadi data URL */
 
-        reader.onloadend = () => {
+        reader.onloadend = () => { 
             setFormData((prev) => ({
                 ...prev,
                 image: reader.result
@@ -183,11 +184,12 @@ function MenuKatering() {
         reader.readAsDataURL(file);
     };
 
+    /* menangani submit form untuk menambahkan atau mengedit menu */
     const handleSubmit = (event) => {
         event.preventDefault();
 
         const errors = {};
-
+        /* Validasi input form */
         if (!formData.day) {
             errors.day = 'Hari harus dipilih.';
         }
@@ -208,7 +210,7 @@ function MenuKatering() {
             setFormErrors(errors);
             return;
         }
-
+        /* Jika mengedit menu, perbarui data menu. Jika tidak, add menu*/
         if (editingItem) {
             setMenu((prev) =>
                 prev.map((day) => {
@@ -217,7 +219,7 @@ function MenuKatering() {
                     }
 
                     return {
-                        ...day,
+                        ...day, 
                         meals: day.meals.map((meal) => {
                             if (
                                 String(meal.id) !==
@@ -245,7 +247,7 @@ function MenuKatering() {
             );
 
             setToast('Menu berhasil diperbarui.');
-        } else {
+        } else { 
             const newItem = {
                 id: `menu-${Date.now()}`,
                 name: formData.name.trim(),
@@ -277,7 +279,7 @@ function MenuKatering() {
 
         resetForm();
     };
-
+    /* klik tombol hapus menu, menampilkan konfirmasi */
     const handleDeleteClick = (day, meal, item) => {
         setDeleteTarget({
             dayId: day.id,
@@ -435,7 +437,7 @@ function MenuKatering() {
                                                         >
                                                             <MoreVertical size={20} />
                                                         </button>
-
+                                                        
                                                         {activeMenu === item.id && (
                                                             <div className="menu-dropdown">
                                                                 <button
