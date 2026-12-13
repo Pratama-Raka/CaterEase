@@ -59,7 +59,30 @@ model Pesanan {
   status        String   @default("Menunggu Konfirmasi")
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+  delivery Delivery?
 
   @@map("pesanan")
 }
+
+
+model Delivery {
+  id               String   @id @default(uuid())
+  pesananId        String   @unique
+  status           String   @default("Pesanan Dikonfirmasi")
+  alamat           String?
+  namaPenerima     String?
+  nomorPenerima    String?
+  namaKurir        String?
+  nomorKurir       String?
+  waktuKedatangan  String?
+  catatan          String?
+  buktiUrl         String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  pesanan Pesanan @relation(fields: [pesananId], references: [id], onDelete: Cascade)
+
+  @@map("deliveries")
+}
+
 

@@ -8,13 +8,13 @@ import { MembersModule } from './members/members.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { MenuItemsModule } from './menu-items/menu-items.module.js';
 import { PesananModule } from './pesanan/pesanan.module.js';
-
+import { DeliveryModule } from './delivery/delivery.module.js';
 
 
   
 
 @Module({
-  imports: [PrismaModule, AuthModule, MenuItemsModule, PesananModule, MembersModule],
+  imports: [PrismaModule, AuthModule, MenuItemsModule, PesananModule, MembersModule, DeliveryModule],
   
   controllers: [AppController],
   providers: [AppService],
