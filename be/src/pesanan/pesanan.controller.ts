@@ -1,16 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+
+import { Controller, Get, Param, Patch, Body } from '@nestjs/common';
 import { PesananService } from './pesanan.service.js';
-import { CreatePesananDto } from './dto/create-pesanan.dto.js';
-import { UpdatePesananDto } from './dto/update-pesanan.dto.js';
 
 @Controller('pesanan')
 export class PesananController {
   constructor(private readonly pesananService: PesananService) {}
-
-  @Post()
-  create(@Body() createPesananDto: CreatePesananDto) {
-    return this.pesananService.create(createPesananDto);
-  }
 
   @Get()
   findAll() {
@@ -19,16 +13,14 @@ export class PesananController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.pesananService.findOne(+id);
+    return this.pesananService.findOne(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updatePesananDto: UpdatePesananDto) {
-    return this.pesananService.update(+id, updatePesananDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.pesananService.remove(+id);
+  @Patch(':id/status')
+  updateStatus(
+    @Param('id') id: string,
+    @Body('status') status: string,
+  ) {
+    return this.pesananService.updateStatus(id, status);
   }
 }

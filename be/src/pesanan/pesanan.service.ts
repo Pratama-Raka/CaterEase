@@ -1,26 +1,35 @@
-import { Injectable } from '@nestjs/common';
-import { CreatePesananDto } from './dto/create-pesanan.dto.js';
-import { UpdatePesananDto } from './dto/update-pesanan.dto.js';
+
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class PesananService {
-  create(createPesananDto: CreatePesananDto) {
-    return 'This action adds a new pesanan';
-  }
+  constructor(private readonly prisma: PrismaService) {}
 
   findAll() {
-    return `This action returns all pesanan`;
+    return this.prisma.pesanan.findMany({
+      orderBy: { createdAt: 'desc' },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} pesanan`;
+  async findOne(id: string) {
+    const pesanan = await this.prisma.pesanan.findUnique({
+      where: { id },
+    });
+
+    if (!pesanan) {
+      throw new NotFoundException('Pesanan tidak ditemukan');
+    }
+
+    return pesanan;
   }
 
-  update(id: number, updatePesananDto: UpdatePesananDto) {
-    return `This action updates a #${id} pesanan`;
-  }
+  async updateStatus(id: string, status: string) {
+    await this.findOne(id);
 
-  remove(id: number) {
-    return `This action removes a #${id} pesanan`;
+    return this.prisma.pesanan.update({
+      where: { id },
+      data: { status },
+    });
   }
 }
