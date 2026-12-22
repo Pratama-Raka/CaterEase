@@ -39,6 +39,35 @@ async function main() {
   }
 
   console.log(`Seed selesai: ${created} menu ditambahkan.`);
+
+  const paketRaw = await readFile(
+    new URL('../../fe/src/data/paket-katering.json', import.meta.url),
+    'utf8',
+  );
+  const pakets = JSON.parse(paketRaw);
+
+  let createdPaket = 0;
+
+  for (const paket of pakets) {
+    const existing = await prisma.paketCatering.findFirst({
+      where: { name: paket.name },
+    });
+
+    if (existing) continue;
+
+    await prisma.paketCatering.create({
+      data: {
+        name: paket.name,
+        description: paket.description,
+        price: Number(String(paket.price).replace(/\D/g, '')),
+        portions: Number(String(paket.portions).replace(/\D/g, '')),
+        features: paket.features,
+      },
+    });
+    createdPaket += 1;
+  }
+
+  console.log(`Seed paket selesai: ${createdPaket} paket ditambahkan.`);
 }
 
 try {

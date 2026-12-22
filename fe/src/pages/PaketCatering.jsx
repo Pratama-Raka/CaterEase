@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, X } from 'lucide-react';
-import paketJsonUrl from '../data/paket-katering.json?url';
 import './PaketCatering.css';
+
+const API_URL = `${import.meta.env.VITE_API_URL ?? 'http://localhost:3001'}/paket-catering`;
 
 const formatRupiah = (value) => {
     return new Intl.NumberFormat('id-ID').format(Number(value) || 0);
@@ -17,6 +18,28 @@ const normalizePackage = (item) => ({
     portions: getNumber(item.portions),
     features: Array.isArray(item.features) ? item.features : []
 });
+
+const getErrorMessage = (body, fallback) => {
+    if (typeof body?.message === 'string') return body.message;
+    if (Array.isArray(body?.message)) return body.message[0];
+    return fallback;
+};
+
+const fetchPackages = async () => {
+    const response = await fetch(API_URL);
+
+    if (!response.ok) {
+        throw new Error('Gagal mengambil data paket katering.');
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+        throw new Error('Format data paket tidak sesuai.');
+    }
+
+    return data.map(normalizePackage);
+};
 
 function PaketCatering() {
     const [packages, setPackages] = useState([]);
@@ -40,30 +63,24 @@ function PaketCatering() {
         features: ''
     });
 
+    const loadPackages = async () => {
+        try {
+            const data = await fetchPackages();
+            setPackages(data);
+            setError('');
+        } catch (err) {
+            setError(err.message);
+        }
+    };
+
     useEffect(() => {
-        const fetchPackages = async () => {
-            try {
-                const response = await fetch(paketJsonUrl);
-
-                if (!response.ok) {
-                    throw new Error('Gagal mengambil data paket katering.');
-                }
-
-                const data = await response.json();
-
-                if (!Array.isArray(data)) {
-                    throw new Error('Format data paket tidak sesuai.');
-                }
-
-                setPackages(data.map(normalizePackage));
-            } catch (err) {
-                setError(err.message);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchPackages();
+        fetchPackages()
+            .then((data) => {
+                setPackages(data);
+                setError('');
+            })
+            .catch((err) => setError(err.message))
+            .finally(() => setLoading(false));
     }, []);
 
     // Menampilkan notifikasi 
@@ -156,7 +173,7 @@ function PaketCatering() {
     };
 
     // Menangani submit form untuk menambahkan atau mengedit paket
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         if (!validateForm()) {
@@ -174,30 +191,40 @@ function PaketCatering() {
                 .filter(Boolean)
         };
 
-        // jika edit, maka nantinya diupdate, jika no no maka ditambah baru
-        if (editingPackage) {
-            setPackages((prev) =>
-                prev.map((item) =>
-                    item.id === editingPackage.id
-                        ? { ...item, ...packageData }
-                        : item
-                )
+        try {
+            const response = await fetch(
+                editingPackage ? `${API_URL}/${editingPackage.id}` : API_URL,
+                {
+                    method: editingPackage ? 'PATCH' : 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(packageData)
+                }
             );
 
-            showToast('Paket berhasil diperbarui.');
-        } else {
-            const newPackage = {
-                id: `package-${Date.now()}`,
-                ...packageData
-            };
+            if (!response.ok) {
+                const body = await response.json().catch(() => ({}));
+                throw new Error(
+                    getErrorMessage(
+                        body,
+                        editingPackage
+                            ? 'Gagal memperbarui paket katering.'
+                            : 'Gagal menambahkan paket katering.'
+                    )
+                );
+            }
 
-            setPackages((prev) => [...prev, newPackage]);
+            await loadPackages();
 
-            showToast('Paket berhasil ditambahkan.');
+            setShowForm(false);
+            resetForm();
+            showToast(
+                editingPackage
+                    ? 'Paket berhasil diperbarui.'
+                    : 'Paket berhasil ditambahkan.'
+            );
+        } catch (err) {
+            showToast(err.message);
         }
-
-        setShowForm(false);
-        resetForm();
     };
 
     // Menangani klik tombol hapus paket
@@ -207,19 +234,32 @@ function PaketCatering() {
     };
 
     // Menangani konfirmasi penghapusan paket
-    const handleDeleteConfirm = () => {
+    const handleDeleteConfirm = async () => {
         if (!deleteTarget) {
             return;
         }
 
-        setPackages((prev) =>
-            prev.filter((item) => item.id !== deleteTarget.id)
-        );
+        try {
+            const response = await fetch(`${API_URL}/${deleteTarget.id}`, {
+                method: 'DELETE'
+            });
 
-        setShowDeleteModal(false);
-        setDeleteTarget(null);
+            if (!response.ok) {
+                const body = await response.json().catch(() => ({}));
+                throw new Error(
+                    getErrorMessage(body, 'Gagal menghapus paket katering.')
+                );
+            }
 
-        showToast('Paket berhasil dihapus.');
+            await loadPackages();
+
+            setShowDeleteModal(false);
+            setDeleteTarget(null);
+
+            showToast('Paket berhasil dihapus.');
+        } catch (err) {
+            showToast(err.message);
+        }
     };
 
     const handleCloseForm = () => {

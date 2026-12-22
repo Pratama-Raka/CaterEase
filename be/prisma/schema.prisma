@@ -49,6 +49,19 @@ model MenuItem {
   updatedAt DateTime @updatedAt
 }
 
+model PaketCatering {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String
+  price       Int
+  portions    Int
+  features    String[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("paket_catering")
+}
+
 model Pesanan {
   id            String   @id @default(uuid())
   namaPelanggan String
