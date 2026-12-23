@@ -9,11 +9,14 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { MenuItemsService } from './menu-items.service.js';
 import { CreateMenuItemDto } from './dto/create-menu-item.dto.js';
 import { UpdateMenuItemDto } from './dto/update-menu-item.dto.js';
 
+@UseGuards(JwtAuthGuard)
 @Controller('menu-items')
 export class MenuItemsController {
   constructor(private readonly service: MenuItemsService) {}
@@ -34,7 +37,10 @@ export class MenuItemsController {
   }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateMenuItemDto) {
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateMenuItemDto,
+  ) {
     return this.service.update(id, dto);
   }
 

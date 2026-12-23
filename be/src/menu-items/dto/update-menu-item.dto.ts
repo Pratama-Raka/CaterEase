@@ -1,4 +1,8 @@
+import { Transform } from 'class-transformer';
 import { IsIn, IsOptional, IsString, MinLength } from 'class-validator';
+
+const trimString = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() : value;
 
 export class UpdateMenuItemDto {
   @IsOptional()
@@ -10,6 +14,7 @@ export class UpdateMenuItemDto {
   mealTime?: string;
 
   @IsOptional()
+  @Transform(trimString)
   @IsString()
   @MinLength(3)
   name?: string;

@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import {
   ArrayNotEmpty,
   IsArray,
@@ -8,13 +9,23 @@ import {
   MinLength,
 } from 'class-validator';
 
+const trimString = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() : value;
+
+const trimStringArray = ({ value }: { value: unknown }) =>
+  Array.isArray(value)
+    ? value.map((item) => (typeof item === 'string' ? item.trim() : item))
+    : value;
+
 export class UpdatePaketCateringDto {
   @IsOptional()
+  @Transform(trimString)
   @IsString()
   @MinLength(3)
   name?: string;
 
   @IsOptional()
+  @Transform(trimString)
   @IsString()
   @MinLength(3)
   description?: string;
@@ -30,6 +41,7 @@ export class UpdatePaketCateringDto {
   portions?: number;
 
   @IsOptional()
+  @Transform(trimStringArray)
   @IsArray()
   @ArrayNotEmpty()
   @IsString({ each: true })

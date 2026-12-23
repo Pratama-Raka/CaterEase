@@ -8,11 +8,14 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { PaketCateringService } from './paket-catering.service.js';
 import { CreatePaketCateringDto } from './dto/create-paket-catering.dto.js';
 import { UpdatePaketCateringDto } from './dto/update-paket-catering.dto.js';
 
+@UseGuards(JwtAuthGuard)
 @Controller('paket-catering')
 export class PaketCateringController {
   constructor(private readonly service: PaketCateringService) {}

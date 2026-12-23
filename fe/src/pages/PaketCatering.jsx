@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, X } from 'lucide-react';
+import { getAuthHeaders, handleUnauthorized } from '../api/http';
 import './PaketCatering.css';
 
 const API_URL = `${import.meta.env.VITE_API_URL ?? 'http://localhost:3001'}/paket-catering`;
@@ -26,7 +27,11 @@ const getErrorMessage = (body, fallback) => {
 };
 
 const fetchPackages = async () => {
-    const response = await fetch(API_URL);
+    const response = await fetch(API_URL, { headers: getAuthHeaders() });
+
+    if (handleUnauthorized(response)) {
+        throw new Error('Sesi telah berakhir. Silakan login kembali.');
+    }
 
     if (!response.ok) {
         throw new Error('Gagal mengambil data paket katering.');
@@ -196,10 +201,17 @@ function PaketCatering() {
                 editingPackage ? `${API_URL}/${editingPackage.id}` : API_URL,
                 {
                     method: editingPackage ? 'PATCH' : 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        ...getAuthHeaders(),
+                        'Content-Type': 'application/json'
+                    },
                     body: JSON.stringify(packageData)
                 }
             );
+
+            if (handleUnauthorized(response)) {
+                return;
+            }
 
             if (!response.ok) {
                 const body = await response.json().catch(() => ({}));
@@ -241,8 +253,13 @@ function PaketCatering() {
 
         try {
             const response = await fetch(`${API_URL}/${deleteTarget.id}`, {
-                method: 'DELETE'
+                method: 'DELETE',
+                headers: getAuthHeaders()
             });
+
+            if (handleUnauthorized(response)) {
+                return;
+            }
 
             if (!response.ok) {
                 const body = await response.json().catch(() => ({}));

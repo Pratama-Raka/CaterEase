@@ -7,10 +7,31 @@ import {
     X,
     Image as ImageIcon
 } from 'lucide-react';
+import { getAuthHeaders, handleUnauthorized } from '../api/http';
 import './MenuKatering.css';
 
 const API_URL = `${import.meta.env.VITE_API_URL ?? 'http://localhost:3001'}/menu-items`;
 const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+
+const fetchMenuItems = async () => {
+    const response = await fetch(API_URL, { headers: getAuthHeaders() });
+
+    if (handleUnauthorized(response)) {
+        throw new Error('Sesi telah berakhir. Silakan login kembali.');
+    }
+
+    if (!response.ok) {
+        throw new Error('Gagal mengambil data menu.');
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+        throw new Error('Format data menu tidak sesuai.');
+    }
+
+    return data;
+};
 
 /* Mengelompokkan data menu dari API menjadi bentuk per hari dan waktu makan */
 const groupMenu = (items) =>
@@ -66,35 +87,28 @@ function MenuKatering() {
         ])
     );
 
-    /* Mengambil data menu dari backend */
     const loadMenu = async () => {
         try {
-            setLoading(true);
-            setError('');
-
-            const response = await fetch(API_URL);
-
-            if (!response.ok) {
-                throw new Error('Gagal mengambil data menu.');
-            }
-
-            const data = await response.json();
-
-            if (!Array.isArray(data)) {
-                throw new Error('Format data menu tidak sesuai.');
-            }
-
+            const data = await fetchMenuItems();
             setMenu(groupMenu(data));
+            setError('');
         } catch (err) {
             console.error('Fetch error:', err);
             setError(err.message);
-        } finally {
-            setLoading(false);
         }
     };
 
     useEffect(() => {
-        loadMenu();
+        fetchMenuItems()
+            .then((data) => {
+                setMenu(groupMenu(data));
+                setError('');
+            })
+            .catch((err) => {
+                console.error('Fetch error:', err);
+                setError(err.message);
+            })
+            .finally(() => setLoading(false));
     }, []);
     //mengatur notifikasi
     useEffect(() => {
@@ -236,13 +250,20 @@ function MenuKatering() {
                     `${API_URL}/${editingItem.itemId}`,
                     {
                         method: 'PATCH',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: {
+                            ...getAuthHeaders(),
+                            'Content-Type': 'application/json'
+                        },
                         body: JSON.stringify({
                             name: formData.name.trim(),
                             image: formData.image
                         })
                     }
                 );
+
+                if (handleUnauthorized(response)) {
+                    return;
+                }
 
                 if (!response.ok) {
                     throw new Error('Gagal memperbarui menu.');
@@ -256,7 +277,10 @@ function MenuKatering() {
 
                 const response = await fetch(API_URL, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        ...getAuthHeaders(),
+                        'Content-Type': 'application/json'
+                    },
                     body: JSON.stringify({
                         day: dayName,
                         mealTime,
@@ -264,6 +288,10 @@ function MenuKatering() {
                         image: formData.image
                     })
                 });
+
+                if (handleUnauthorized(response)) {
+                    return;
+                }
 
                 if (!response.ok) {
                     const body = await response.json();
@@ -302,8 +330,13 @@ function MenuKatering() {
 
         try {
             const response = await fetch(`${API_URL}/${deleteTarget.itemId}`, {
-                method: 'DELETE'
+                method: 'DELETE',
+                headers: getAuthHeaders()
             });
+
+            if (handleUnauthorized(response)) {
+                return;
+            }
 
             if (!response.ok) {
                 throw new Error('Gagal menghapus menu.');
