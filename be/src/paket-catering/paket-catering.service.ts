@@ -93,9 +93,10 @@ export class PaketCateringService {
             Authorization: `Bearer ${apiKey}`,
           },
           body: JSON.stringify({
-            model: process.env.GROQ_MODEL ?? 'llama-3.3-70b-versatile',
+            model: process.env.GROQ_MODEL ?? 'openai/gpt-oss-20b',
+            reasoning_effort: 'low',
             temperature: 0.7,
-            max_tokens: 150,
+            max_tokens: 300,
             messages: [
               {
                 role: 'system',
@@ -115,7 +116,9 @@ export class PaketCateringService {
     }
 
     if (!response.ok) {
-      throw new BadGatewayException('Layanan LLM gagal memproses permintaan.');
+      throw new BadGatewayException(
+        `Layanan LLM gagal memproses permintaan (${response.status}).`,
+      );
     }
 
     const data = (await response.json()) as GroqResponse;
