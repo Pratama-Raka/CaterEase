@@ -1,4 +1,9 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  BadGatewayException,
+  ConflictException,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PaketCateringService } from './paket-catering.service.js';
@@ -32,6 +37,11 @@ describe('PaketCateringService', () => {
     }).compile();
 
     service = module.get<PaketCateringService>(PaketCateringService);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
   });
 
   it('should be defined', () => {
@@ -131,5 +141,56 @@ describe('PaketCateringService', () => {
     expect(prisma.paketCatering.delete).toHaveBeenCalledWith({
       where: { id: 1 },
     });
+  });
+
+  it('generateDescription gagal jika GROQ_API_KEY belum diset', async () => {
+    vi.stubEnv('GROQ_API_KEY', '');
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+
+    await expect(
+      service.generateDescription({ name: 'Paket Harian' }),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('generateDescription memanggil Groq API dan mengembalikan deskripsi', async () => {
+    vi.stubEnv('GROQ_API_KEY', 'test-key');
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        choices: [
+          { message: { content: '  Paket hemat untuk satu minggu.  ' } },
+        ],
+      }),
+    } as Response);
+
+    await expect(
+      service.generateDescription({
+        name: 'Paket Mingguan',
+        price: 192000,
+        portions: 12,
+        features: ['Gratis ongkir'],
+      }),
+    ).resolves.toEqual({ description: 'Paket hemat untuk satu minggu.' });
+
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('https://api.groq.com/openai/v1/chat/completions');
+    expect(init?.headers).toMatchObject({
+      Authorization: 'Bearer test-key',
+    });
+  });
+
+  it('generateDescription melempar BadGatewayException jika LLM gagal', async () => {
+    vi.stubEnv('GROQ_API_KEY', 'test-key');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: async () => ({}),
+    } as Response);
+
+    await expect(
+      service.generateDescription({ name: 'Paket Harian' }),
+    ).rejects.toBeInstanceOf(BadGatewayException);
   });
 });

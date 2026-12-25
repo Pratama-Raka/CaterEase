@@ -57,6 +57,8 @@ function PaketCatering() {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [deleteTarget, setDeleteTarget] = useState(null);
 
+    const [generatingDescription, setGeneratingDescription] = useState(false);
+
     const [toast, setToast] = useState('');
     const [formErrors, setFormErrors] = useState({});
 
@@ -175,6 +177,69 @@ function PaketCatering() {
         setFormErrors(errors);
 
         return Object.keys(errors).length === 0;
+    };
+
+    const handleGenerateDescription = async () => {
+        if (!formData.name.trim()) {
+            setFormErrors((prev) => ({
+                ...prev,
+                name: 'Isi nama paket dulu sebelum generate deskripsi.'
+            }));
+            return;
+        }
+
+        setGeneratingDescription(true);
+
+        try {
+            const features = formData.features
+                .split('\n')
+                .map((feature) => feature.trim())
+                .filter(Boolean);
+
+            const response = await fetch(`${API_URL}/generate-description`, {
+                method: 'POST',
+                headers: {
+                    ...getAuthHeaders(),
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: formData.name.trim(),
+                    ...(Number(formData.price) > 0 && {
+                        price: Number(formData.price)
+                    }),
+                    ...(Number(formData.portions) > 0 && {
+                        portions: Number(formData.portions)
+                    }),
+                    ...(features.length > 0 && { features })
+                })
+            });
+
+            if (handleUnauthorized(response)) {
+                return;
+            }
+
+            const body = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                throw new Error(
+                    getErrorMessage(
+                        body,
+                        'Gagal membuat deskripsi dengan AI.'
+                    )
+                );
+            }
+
+            setFormData((prev) => ({
+                ...prev,
+                description: body.description
+            }));
+            setFormErrors((prev) => ({ ...prev, description: '' }));
+            showToast('Deskripsi berhasil dibuat dengan AI.');
+        } catch (err) {
+            showToast(err.message);
+        } finally {
+            setGeneratingDescription(false);
+        }
     };
 
     // Menangani submit form untuk menambahkan atau mengedit paket
@@ -421,6 +486,17 @@ function PaketCatering() {
                                     placeholder="Masukkan deskripsi paket"
                                     rows="3"
                                 />
+
+                                <button
+                                    type="button"
+                                    className="package-ai-button"
+                                    onClick={handleGenerateDescription}
+                                    disabled={generatingDescription}
+                                >
+                                    {generatingDescription
+                                        ? 'Membuat deskripsi...'
+                                        : 'Generate Deskripsi dengan AI'}
+                                </button>
 
                                 {formErrors.description && (
                                     <small className="package-form-error">

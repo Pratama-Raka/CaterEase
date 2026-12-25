@@ -10,6 +10,7 @@ describe('PaketCateringController', () => {
     create: vi.fn(),
     update: vi.fn(),
     remove: vi.fn(),
+    generateDescription: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -68,5 +69,15 @@ describe('PaketCateringController', () => {
 
     controller.remove(1);
     expect(service.remove).toHaveBeenCalledWith(1);
+  });
+
+  it('generateDescription meneruskan dto ke service', () => {
+    const dto = { name: 'Paket Harian' };
+    service.generateDescription.mockReturnValue({
+      description: 'Paket untuk satu hari.',
+    });
+
+    controller.generateDescription(dto);
+    expect(service.generateDescription).toHaveBeenCalledWith(dto);
   });
 });

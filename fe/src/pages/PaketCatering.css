@@ -488,3 +488,25 @@
         text-align: center;
     }
 }
+
+.package-ai-button {
+    align-self: flex-start;
+    padding: 9px 14px;
+    border: 1px solid #d5a900;
+    border-radius: 8px;
+    background-color: #fff8d9;
+    color: #856900;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.package-ai-button:hover:not(:disabled) {
+    background-color: #fff0a8;
+}
+
+.package-ai-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

@@ -1,11 +1,18 @@
 import {
+  BadGatewayException,
   ConflictException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreatePaketCateringDto } from './dto/create-paket-catering.dto.js';
+import { GenerateDescriptionDto } from './dto/generate-description.dto.js';
 import { UpdatePaketCateringDto } from './dto/update-paket-catering.dto.js';
+
+interface GroqResponse {
+  choices?: { message?: { content?: string } }[];
+}
 
 @Injectable()
 export class PaketCateringService {
@@ -55,5 +62,70 @@ export class PaketCateringService {
   async remove(id: number) {
     await this.findOne(id);
     return this.prisma.paketCatering.delete({ where: { id } });
+  }
+
+  async generateDescription(dto: GenerateDescriptionDto) {
+    const apiKey = process.env.GROQ_API_KEY;
+    if (!apiKey) {
+      throw new ServiceUnavailableException(
+        'Integrasi LLM belum dikonfigurasi (GROQ_API_KEY).',
+      );
+    }
+
+    const details = [
+      `Nama paket: ${dto.name}`,
+      dto.price ? `Harga: Rp${dto.price}` : null,
+      dto.portions ? `Jumlah porsi: ${dto.portions}` : null,
+      dto.features?.length ? `Fitur: ${dto.features.join(', ')}` : null,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    let response: Response;
+    try {
+      response = await fetch(
+        process.env.GROQ_API_URL ??
+          'https://api.groq.com/openai/v1/chat/completions',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model: process.env.GROQ_MODEL ?? 'llama-3.3-70b-versatile',
+            temperature: 0.7,
+            max_tokens: 150,
+            messages: [
+              {
+                role: 'system',
+                content:
+                  'Kamu adalah copywriter bisnis katering. Buat deskripsi paket katering dalam Bahasa Indonesia yang singkat, menarik, dan jelas dalam 1-2 kalimat.',
+              },
+              {
+                role: 'user',
+                content: `${details}\n\nBuat deskripsi paket katering yang sesuai.`,
+              },
+            ],
+          }),
+        },
+      );
+    } catch {
+      throw new BadGatewayException('Gagal menghubungi layanan LLM.');
+    }
+
+    if (!response.ok) {
+      throw new BadGatewayException('Layanan LLM gagal memproses permintaan.');
+    }
+
+    const data = (await response.json()) as GroqResponse;
+    const description = data.choices?.[0]?.message?.content?.trim();
+    if (!description) {
+      throw new BadGatewayException(
+        'Layanan LLM tidak mengembalikan deskripsi.',
+      );
+    }
+
+    return { description };
   }
 }
